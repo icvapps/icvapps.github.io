@@ -1,34 +1,48 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
 <head>
-  <meta charset="utf-8" />
-  <title>My Upload Panel</title>
-  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <title>My Downloads</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { text-align: center; }
+    .file { display: flex; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid #ddd; border-radius: 8px; margin: 1rem 0; text-decoration: none; color: inherit; }
+    .file:hover { background: #f9f9f9; }
+    .icon { font-size: 1.5rem; }
+    .info { flex: 1; }
+    .name { font-weight: 600; }
+    .meta { font-size: 0.85rem; color: #666; }
+    .btn { background: #007bff; color: white; padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.9rem; }
+  </style>
 </head>
 <body>
+  <h1>📦 Available Downloads</h1>
+  <div id="list">Loading…</div>
+
   <script>
-    // This configures the panel to save files into a "uploads" folder in your repo
-    window.CMS_CONFIG = {
-      backend: {
-        name: 'github',
-        repo: 'icvapps/icvapps.github.io', // <--- CHANGE THIS
-        branch: 'main',
-      },
-      media_folder: 'uploads', // Files go here
-      public_folder: '/uploads',
-      collections: [{
-        name: 'files',
-        label: 'Downloads',
-        folder: 'uploads',   // Where files live in repo
-        create: true,
-        fields: [
-          { label: 'File', name: 'file', widget: 'file', required: true },
-          { label: 'Description', name: 'body', widget: 'markdown', required: false }
-        ]
-      }]
-    };
-    // Initialize the CMS
-    DecapCMS.init({ config: window.CMS_CONFIG });
+    // This reads the "uploads" folder from your repo via GitHub API
+    fetch('https://api.github.com/repos/icvapps/icvapps.github.io/contents/uploads')
+      .then(r => r.json())
+      .then(files => {
+        const container = document.getElementById('list');
+        container.innerHTML = '';
+        files.filter(f => f.type === 'file').forEach(f => {
+          const ext = f.name.split('.').pop().toLowerCase();
+          const icon = ['apk','exe','dmg','zip','rar','7z'].includes(ext) ? '📦' : '📄';
+          const a = document.createElement('a');
+          a.href = f.download_url; // Direct download link!
+          a.className = 'file';
+          a.innerHTML = `<span class="icon">${icon}</span>
+            <div class="info">
+              <div class="name">${f.name}</div>
+              <div class="meta">${(f.size/1024/1024).toFixed(1)} MB</div>
+            </div>
+            <span class="btn">Download</span>`;
+          container.appendChild(a);
+        });
+        if (container.innerHTML === '') container.innerHTML = '<p style="text-align:center;color:#888">No files uploaded yet.</p>';
+      })
+      .catch(() => document.getElementById('list').innerHTML = '<p style="color:red">Error loading list. Check username/repo in script.</p>');
   </script>
 </body>
 </html>
