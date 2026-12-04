@@ -1,0 +1,12 @@
+title: icvapps
+description: premium vibecoded apps
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - netlify.toml
+  - .ruby-version
+  - .github
+  - .netlify
+  - vendor
